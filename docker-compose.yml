@@ -24,6 +24,7 @@ services:
       - DB_HOST=db
     volumes:
       - media_data:/app/media
+      - static_data:/app/staticfiles
     depends_on:
       - db
     command: >
@@ -39,9 +40,11 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf
       - media_data:/app/media
+      - static_data:/app/staticfiles
     depends_on:
       - web
 
 volumes:
   postgres_data:
   media_data:
+  static_data:
