@@ -136,8 +136,3 @@ Patient : patient1  / Patient@2025
 Medecin : dr_martin / Medecin@2025
 ```
 
-## Notes
-
-- Le fichier `.env` ne doit pas etre envoye sur GitHub.
-- Les tarifs de demonstration sont exprimes en dirhams marocains `DH`.
-- Les photos de medecins sont telechargees automatiquement si internet est disponible. Sinon, des avatars locaux sont generes.
