@@ -25,6 +25,20 @@ MediBook est une application web Django pour la prise de rendez-vous medicaux. E
 - WhiteNoise
 - scikit-learn pour l'orientation IA
 
+## Apercu de l'application
+
+### Page d'accueil
+
+![Page d'accueil MediBook](docs/screenshots/home.png)
+
+### Liste des medecins
+
+![Liste des medecins](docs/screenshots/doctors.png)
+
+### Orientation IA
+
+![Orientation IA](docs/screenshots/orientation.png)
+
 ## Installation locale
 
 Clonez le projet:
@@ -127,4 +141,3 @@ Medecin : dr_martin / Medecin@2025
 - Le fichier `.env` ne doit pas etre envoye sur GitHub.
 - Les tarifs de demonstration sont exprimes en dirhams marocains `DH`.
 - Les photos de medecins sont telechargees automatiquement si internet est disponible. Sinon, des avatars locaux sont generes.
-
