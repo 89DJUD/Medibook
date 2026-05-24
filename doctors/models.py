@@ -18,6 +18,13 @@ class Specialite(models.Model):
 class Medecin(models.Model):
     utilisateur = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profil_medecin')
     specialites = models.ManyToManyField(Specialite, related_name='medecins')
+    photo_profil = models.ImageField(
+        upload_to='medecins/photos/',
+        blank=True,
+        null=True,
+        verbose_name="Photo professionnelle",
+        help_text="Photo affichée sur votre fiche médecin (optionnelle)."
+    )
     telephone_pro = models.CharField(max_length=20)
     adresse_cabinet = models.TextField()
     description = models.TextField(blank=True)
@@ -35,3 +42,11 @@ class Medecin(models.Model):
 
     def specialites_liste(self):
         return ", ".join(s.nom for s in self.specialites.all())
+
+    def get_photo_url(self):
+        """Retourne la meilleure photo disponible : pro > profil utilisateur > None."""
+        if self.photo_profil:
+            return self.photo_profil.url
+        if self.utilisateur.photo:
+            return self.utilisateur.photo.url
+        return None

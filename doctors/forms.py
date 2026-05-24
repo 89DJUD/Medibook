@@ -5,8 +5,11 @@ from .models import Medecin, Specialite
 class MedecinForm(forms.ModelForm):
     class Meta:
         model = Medecin
-        fields = ['specialites', 'telephone_pro', 'adresse_cabinet', 'description',
-                  'annees_experience', 'numero_ordre', 'tarif_consultation']
+        fields = [
+            'photo_profil',
+            'specialites', 'telephone_pro', 'adresse_cabinet', 'description',
+            'annees_experience', 'numero_ordre', 'tarif_consultation',
+        ]
         widgets = {
             'specialites': forms.CheckboxSelectMultiple(),
             'adresse_cabinet': forms.Textarea(attrs={'rows': 2}),

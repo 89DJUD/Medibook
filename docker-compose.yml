@@ -1,50 +1,71 @@
-version: '3.9'
+# =============================================================================
+#  MediBook — Docker Compose
+#  Services : db (PostgreSQL) · web (Django/Gunicorn) · nginx (reverse proxy)
+# =============================================================================
 
 services:
+
+  # ── Base de données PostgreSQL ────────────────────────────────────────────
   db:
     image: postgres:15-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME:-medibook_db}
-      POSTGRES_USER: ${DB_USER:-medibook_user}
+      POSTGRES_DB:       ${DB_NAME:-medibook_db}
+      POSTGRES_USER:     ${DB_USER:-medibook_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-medibook_password}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+    # Healthcheck : vérifie que Postgres accepte les connexions
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-medibook_user} -d ${DB_NAME:-medibook_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    # Ne pas exposer le port sur la machine hôte en production
+    # ports:
+    #   - "5432:5432"
 
+  # ── Application Django (Gunicorn) ─────────────────────────────────────────
   web:
     build: .
     restart: unless-stopped
-    ports:
-      - "8000:8000"
     env_file:
       - .env
     environment:
-      - DB_HOST=db
+      DB_NAME: ${DB_NAME:-medibook_db}
+      DB_USER: ${DB_USER:-medibook_user}
+      DB_PASSWORD: ${DB_PASSWORD:-medibook_password}
+      DB_HOST: db
+      DB_PORT: ${DB_PORT:-5432}
+      LOAD_DEMO_DATA: ${LOAD_DEMO_DATA:-true}
     volumes:
-      - media_data:/app/media
-      - static_data:/app/staticfiles
+      - media_data:/app/media         # photos & fichiers uploadés
+      - static_data:/app/staticfiles  # fichiers statiques collectés
     depends_on:
-      - db
-    command: >
-      sh -c "python manage.py migrate &&
-             python manage.py collectstatic --noinput &&
-             gunicorn medibook.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+      db:
+        condition: service_healthy    # attend que Postgres soit prêt
+    # Pas de ports exposés directement : Nginx fait le proxy
+    expose:
+      - "8000"
 
+  # ── Nginx (reverse proxy + fichiers statiques/media) ─────────────────────
   nginx:
     image: nginx:alpine
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "${APP_PORT:-8080}:80"
     volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf
-      - media_data:/app/media
-      - static_data:/app/staticfiles
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - media_data:/app/media:ro
+      - static_data:/app/staticfiles:ro
     depends_on:
       - web
 
+# =============================================================================
+#  Volumes persistants
+# =============================================================================
 volumes:
-  postgres_data:
-  media_data:
-  static_data:
+  postgres_data:   # données PostgreSQL
+  media_data:      # photos uploadées (médecins, patients)
+  static_data:     # fichiers statiques Django

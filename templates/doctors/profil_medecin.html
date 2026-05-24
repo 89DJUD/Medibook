@@ -3,21 +3,103 @@
 
 {% block content %}
 <div class="max-w-2xl mx-auto px-4 py-10">
-    <h1 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-user-md mr-2 text-sky-500"></i>Mon Profil Médecin</h1>
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">
+        <i class="fas fa-user-md mr-2 text-sky-500"></i>Mon Profil Médecin
+    </h1>
+
     <div class="card">
-        <form method="post" class="space-y-4">
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
             {% csrf_token %}
+
+            <!-- Photo de profil actuelle -->
+            <div class="flex items-center gap-5 pb-2">
+                {% if medecin.utilisateur.photo %}
+                    <img id="photo-preview" src="{{ medecin.utilisateur.photo.url }}" alt="Photo de profil"
+                         class="w-24 h-24 rounded-full object-cover border-2 border-sky-200 shadow">
+                {% else %}
+                    <div id="photo-preview-placeholder"
+                         class="w-24 h-24 rounded-full bg-sky-100 flex items-center justify-center">
+                        <i class="fas fa-user-md text-sky-400 text-4xl"></i>
+                    </div>
+                {% endif %}
+                <div>
+                    <h2 class="font-semibold text-gray-800 text-lg">
+                        Dr. {{ medecin.utilisateur.get_full_name }}
+                    </h2>
+                    <p class="text-sm text-gray-500">{{ medecin.specialites_liste }}</p>
+                </div>
+            </div>
+
+            <!-- Section : Informations personnelles -->
+            <div class="border-t border-gray-100 pt-4">
+                <h2 class="font-semibold text-gray-700 mb-3">
+                    <i class="fas fa-id-card mr-2 text-sky-400"></i>Informations personnelles
+                </h2>
+                <p class="text-xs text-gray-400 mb-3">Nom, contact et photo de compte affichés aux patients.</p>
+            </div>
+            {% for field in user_form %}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                {% endif %}
+                {% if field.help_text %}
+                    <p class="text-gray-400 text-xs mt-1">{{ field.help_text }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- Section : Informations professionnelles -->
+            <div class="border-t border-gray-100 pt-4">
+                <h2 class="font-semibold text-gray-700 mb-3">
+                    <i class="fas fa-stethoscope mr-2 text-sky-400"></i>Informations professionnelles
+                </h2>
+            </div>
             {% for field in form %}
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
                 {{ field }}
-                {% if field.errors %}<p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>{% endif %}
+                {% if field.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                {% endif %}
+                {% if field.help_text %}
+                    <p class="text-gray-400 text-xs mt-1">{{ field.help_text }}</p>
+                {% endif %}
             </div>
             {% endfor %}
-            <button type="submit" class="btn-primary">
-                <i class="fas fa-save mr-2"></i>Sauvegarder
+
+            <button type="submit" class="btn-primary w-full">
+                <i class="fas fa-save mr-2"></i>Sauvegarder les modifications
             </button>
         </form>
     </div>
 </div>
+
+<!-- Prévisualisation de la photo en temps réel -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Cherche le champ photo_profil dans le formulaire médecin
+    const inputs = document.querySelectorAll('input[type="file"]');
+    inputs.forEach(function (input) {
+        input.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                let img = document.getElementById('photo-preview');
+                const placeholder = document.getElementById('photo-preview-placeholder');
+                if (!img) {
+                    img = document.createElement('img');
+                    img.id = 'photo-preview';
+                    img.className = 'w-24 h-24 rounded-full object-cover border-2 border-sky-200 shadow';
+                    if (placeholder) placeholder.replaceWith(img);
+                }
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+});
+</script>
 {% endblock %}

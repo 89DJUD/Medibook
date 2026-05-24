@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 from django.utils import timezone
-from datetime import date
+from datetime import date, timedelta
 from appointments.models import RendezVous
 from doctors.models import Medecin, Specialite
 from accounts.models import User
@@ -56,7 +57,7 @@ def dashboard_medecin(request):
     rdv_semaine = RendezVous.objects.filter(
         medecin=medecin,
         date__gte=today,
-        date__lte=today.replace(day=today.day + 6)
+        date__lte=today + timedelta(days=6)  # timedelta évite le crash fin de mois
     ).exclude(statut=RendezVous.STATUT_ANNULE).order_by('date', 'heure')
     total_rdv = RendezVous.objects.filter(medecin=medecin).count()
     rdv_confirmes = RendezVous.objects.filter(medecin=medecin, statut=RendezVous.STATUT_CONFIRME).count()
@@ -77,25 +78,22 @@ def dashboard_medecin(request):
 def dashboard_admin(request):
     if not request.user.is_admin():
         return redirect('dashboard:patient')
-    from django.db.models import Count
     total_patients = User.objects.filter(role='patient').count()
     total_medecins = Medecin.objects.count()
     total_rdv = RendezVous.objects.count()
-    rdv_par_specialite = Specialite.objects.annotate(
-        nb=Count('rendez_vous_medecin_set', distinct=True)
-    )
     rdv_par_statut = {
         'attente': RendezVous.objects.filter(statut='attente').count(),
         'confirme': RendezVous.objects.filter(statut='confirme').count(),
         'annule': RendezVous.objects.filter(statut='annule').count(),
         'termine': RendezVous.objects.filter(statut='termine').count(),
     }
-    from django.db.models import Count as Cnt
+    # Top médecins les plus sollicités
     medecins_top = Medecin.objects.annotate(
-        nb_rdv=Cnt('rendez_vous_medecin')
+        nb_rdv=Count('rendez_vous_medecin')
     ).order_by('-nb_rdv')[:5]
+    # Top spécialités les plus demandées (via les rendez-vous)
     specialites_top = Specialite.objects.annotate(
-        nb_rdv=Cnt('rendez_vous_medecin__rendez_vous_medecin')
+        nb_rdv=Count('rendez_vous')  # related_name sur RendezVous.specialite
     ).order_by('-nb_rdv')[:5]
     return render(request, 'dashboard/admin.html', {
         'total_patients': total_patients,

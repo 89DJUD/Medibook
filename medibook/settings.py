@@ -124,6 +124,15 @@ if not DEBUG:
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'
-    SECURE_HSTS_SECONDS = 3600
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+
+    # Cookies sécurisés UNIQUEMENT si HTTPS est configuré
+    # (CSRF_TRUSTED_ORIGINS commence par https://)
+    # → En HTTP local (Docker dev), ces options sont désactivées
+    _uses_https = any(
+        o.startswith('https://')
+        for o in CSRF_TRUSTED_ORIGINS
+    )
+    if _uses_https:
+        SECURE_HSTS_SECONDS = 3600
+        SESSION_COOKIE_SECURE = True
+        CSRF_COOKIE_SECURE = True

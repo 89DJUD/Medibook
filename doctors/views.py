@@ -5,6 +5,7 @@ from django.db.models import Q
 from .models import Medecin, Specialite
 from .forms import MedecinForm, RechercheForm
 from schedules.models import Disponibilite
+from accounts.forms import ProfilUtilisateurForm
 
 
 def home(request):
@@ -61,10 +62,17 @@ def mon_profil_medecin(request):
     medecin = get_object_or_404(Medecin, utilisateur=request.user)
     if request.method == 'POST':
         form = MedecinForm(request.POST, instance=medecin)
-        if form.is_valid():
+        user_form = ProfilUtilisateurForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid() and user_form.is_valid():
+            user_form.save()
             form.save()
             messages.success(request, "Profil médecin mis à jour.")
             return redirect('doctors:mon_profil_medecin')
     else:
         form = MedecinForm(instance=medecin)
-    return render(request, 'doctors/profil_medecin.html', {'form': form, 'medecin': medecin})
+        user_form = ProfilUtilisateurForm(instance=request.user)
+    return render(request, 'doctors/profil_medecin.html', {
+        'form': form,
+        'user_form': user_form,
+        'medecin': medecin,
+    })

@@ -65,13 +65,15 @@
             {% for medecin in medecins %}
             <div class="card hover:shadow-xl transition">
                 <div class="flex items-center space-x-4 mb-4">
-                    {% if medecin.utilisateur.photo %}
-                        <img src="{{ medecin.utilisateur.photo.url }}" class="w-16 h-16 rounded-full object-cover">
+                    {% with photo_url=medecin.get_photo_url %}
+                    {% if photo_url %}
+                        <img src="{{ photo_url }}" class="w-16 h-16 rounded-full object-cover border border-gray-200">
                     {% else %}
                         <div class="w-16 h-16 rounded-full bg-sky-100 flex items-center justify-center">
                             <i class="fas fa-user-md text-sky-400 text-2xl"></i>
                         </div>
                     {% endif %}
+                    {% endwith %}
                     <div>
                         <h3 class="font-bold text-gray-800">Dr. {{ medecin.utilisateur.get_full_name }}</h3>
                         <p class="text-sky-500 text-sm">{{ medecin.specialites_liste }}</p>
