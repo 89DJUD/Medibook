@@ -22,9 +22,9 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
-    # Ne pas exposer le port sur la machine hôte en production
-    # ports:
-    #   - "5432:5432"
+    # Port exposé pour le développement local (Django hors Docker)
+    ports:
+      - "5432:5432"
 
   # ── Application Django (Gunicorn) ─────────────────────────────────────────
   web:
