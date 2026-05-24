@@ -29,15 +29,15 @@ MediBook est une application web Django pour la prise de rendez-vous medicaux. E
 
 ### Page d'accueil
 
-![Page d'accueil MediBook](docs/screenshots/home.png)
+![Page d'accueil MediBook](https://github.com/89DJUD/projetdjangomed/raw/main/docs/screenshots/home.png)
 
 ### Liste des medecins
 
-![Liste des medecins](docs/screenshots/doctors.png)
+![Liste des medecins](https://github.com/89DJUD/projetdjangomed/raw/main/docs/screenshots/doctors.png)
 
 ### Orientation IA
 
-![Orientation IA](docs/screenshots/orientation.png)
+![Orientation IA](https://github.com/89DJUD/projetdjangomed/raw/main/docs/screenshots/orientation.png)
 
 ## Installation locale
 
