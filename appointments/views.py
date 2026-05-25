@@ -2,37 +2,108 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, time
 from .models import RendezVous, Consultation, Avis
 from .forms import RendezVousForm, ConsultationForm, AvisForm
 from doctors.models import Medecin
 from notifications.utils import creer_notification
 
 
+JOURS_LABELS = {
+    0: 'Lundi',
+    1: 'Mardi',
+    2: 'Mercredi',
+    3: 'Jeudi',
+    4: 'Vendredi',
+    5: 'Samedi',
+    6: 'Dimanche',
+}
+
+DISPONIBILITES_DEFAUT = [
+    {
+        'jour': jour,
+        'jour_label': JOURS_LABELS[jour],
+        'heure_debut': time(8, 0),
+        'heure_fin': time(12, 0),
+        'duree_rdv': 30,
+    }
+    for jour in range(5)
+] + [
+    {
+        'jour': jour,
+        'jour_label': JOURS_LABELS[jour],
+        'heure_debut': time(14, 0),
+        'heure_fin': time(18, 0),
+        'duree_rdv': 30,
+    }
+    for jour in range(5)
+]
+
+
+def _dispo_to_dict(dispo):
+    return {
+        'jour': dispo.jour,
+        'jour_label': dispo.get_jour_display(),
+        'heure_debut': dispo.heure_debut,
+        'heure_fin': dispo.heure_fin,
+        'duree_rdv': dispo.duree_rdv,
+    }
+
+
+def _disponibilites_medecin(medecin):
+    from schedules.models import Disponibilite
+
+    dispos = list(
+        Disponibilite.objects.filter(medecin=medecin, est_active=True)
+        .order_by('jour', 'heure_debut')
+    )
+    if dispos:
+        return [_dispo_to_dict(dispo) for dispo in dispos], False
+    return DISPONIBILITES_DEFAUT, True
+
+
 def _creneaux_disponibles(medecin, date_rdv):
-    from schedules.models import Disponibilite, Indisponibilite
+    from schedules.models import Indisponibilite
     jour = date_rdv.weekday()
-    dispos = Disponibilite.objects.filter(medecin=medecin, jour=jour, est_active=True)
+    toutes_dispos, utilise_dispos_defaut = _disponibilites_medecin(medecin)
+    dispos = [dispo for dispo in toutes_dispos if dispo['jour'] == jour]
     indispos = Indisponibilite.objects.filter(
         medecin=medecin, date_debut__lte=date_rdv, date_fin__gte=date_rdv
     )
-    if indispos.exists():
+    if indispos.exists() and not utilise_dispos_defaut:
         return []
     rdv_pris = set(RendezVous.objects.filter(
         medecin=medecin, date=date_rdv
     ).exclude(statut=RendezVous.STATUT_ANNULE).values_list('heure', flat=True))
     creneaux = []
     for dispo in dispos:
-        current = datetime.combine(date_rdv, dispo.heure_debut)
-        end = datetime.combine(date_rdv, dispo.heure_fin)
-        while current + timedelta(minutes=dispo.duree_rdv) <= end:
+        current = datetime.combine(date_rdv, dispo['heure_debut'])
+        end = datetime.combine(date_rdv, dispo['heure_fin'])
+        while current + timedelta(minutes=dispo['duree_rdv']) <= end:
             heure = current.time()
             creneaux.append({
                 'heure': heure,
                 'reserve': heure in rdv_pris,
             })
-            current += timedelta(minutes=dispo.duree_rdv)
+            current += timedelta(minutes=dispo['duree_rdv'])
     return creneaux
+
+
+def _prochains_creneaux(medecin, limite=6, jours=14):
+    prochains = []
+    today = date.today()
+    for offset in range(jours):
+        jour = today + timedelta(days=offset)
+        creneaux = _creneaux_disponibles(medecin, jour)
+        for creneau in creneaux:
+            if not creneau['reserve']:
+                prochains.append({
+                    'date': jour,
+                    'heure': creneau['heure'],
+                })
+                if len(prochains) >= limite:
+                    return prochains
+    return prochains
 
 
 @login_required
@@ -43,13 +114,18 @@ def prendre_rdv(request, medecin_pk):
     medecin = get_object_or_404(Medecin, pk=medecin_pk, est_actif=True)
     creneaux = []
     date_choisie = None
+    date_error = ''
     if request.method == 'GET' and request.GET.get('date'):
         try:
             date_choisie = datetime.strptime(request.GET['date'], '%Y-%m-%d').date()
             if date_choisie >= date.today():
                 creneaux = _creneaux_disponibles(medecin, date_choisie)
+            else:
+                date_error = "Choisissez une date d'aujourd'hui ou plus tard."
         except ValueError:
-            pass
+            date_error = "La date choisie n'est pas valide."
+    elif request.method == 'GET' and 'date' in request.GET:
+        date_error = "Choisissez d'abord une date pour afficher les creneaux."
     if request.method == 'POST':
         form = RendezVousForm(request.POST)
         if form.is_valid():
@@ -83,14 +159,17 @@ def prendre_rdv(request, medecin_pk):
                 return redirect('appointments:mes_rdv')
     else:
         form = RendezVousForm()
-    from schedules.models import Disponibilite
-    disponibilites = Disponibilite.objects.filter(medecin=medecin, est_active=True).order_by('jour', 'heure_debut')
+    disponibilites, utilise_dispos_defaut = _disponibilites_medecin(medecin)
+    prochains_creneaux = _prochains_creneaux(medecin) if not date_choisie else []
     return render(request, 'appointments/prendre_rdv.html', {
         'medecin': medecin,
         'form': form,
         'creneaux': creneaux,
         'date_choisie': date_choisie,
+        'date_error': date_error,
         'disponibilites': disponibilites,
+        'utilise_dispos_defaut': utilise_dispos_defaut,
+        'prochains_creneaux': prochains_creneaux,
     })
 
 

@@ -6,36 +6,86 @@
     <div class="text-center mb-8">
         <i class="fas fa-brain text-purple-500 text-5xl mb-4 block"></i>
         <h1 class="text-3xl font-bold text-gray-800">Orientation Intelligente</h1>
-        <p class="text-gray-500 mt-2">Décrivez vos symptômes et notre IA vous suggère la spécialité médicale adaptée.</p>
+        <p class="text-gray-500 mt-2">Decrivez vos symptomes et notre IA vous suggere la specialite medicale adaptee.</p>
         <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mt-4 text-sm text-yellow-700 inline-block">
             <i class="fas fa-exclamation-triangle mr-1"></i>
-            Cette fonctionnalité est indicative uniquement. Elle ne remplace pas un diagnostic médical.
+            Cette fonctionnalite est indicative uniquement. Elle ne remplace pas un diagnostic medical.
         </div>
     </div>
 
-    <!-- Formulaire -->
     <div class="card mb-8">
         <form method="post" class="space-y-4">
             {% csrf_token %}
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    <i class="fas fa-comment-medical mr-1 text-purple-400"></i>Décrivez vos symptômes ou votre motif de consultation :
+                    <i class="fas fa-comment-medical mr-1 text-purple-400"></i>Decrivez vos symptomes ou votre motif de consultation :
                 </label>
                 <textarea name="motif" rows="4"
                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
                           placeholder="Ex: J'ai des douleurs thoraciques et des palpitations depuis 3 jours...">{{ motif }}</textarea>
             </div>
             <button type="submit" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 px-6 rounded-lg transition">
-                <i class="fas fa-magic mr-2"></i>Analyser et suggérer une spécialité
+                <i class="fas fa-magic mr-2"></i>Analyser et suggerer une specialite
             </button>
         </form>
     </div>
 
-    <!-- Résultats -->
+    <div class="card mb-8">
+        <h2 class="text-lg font-bold text-gray-800 mb-3">
+            <i class="fas fa-comments mr-2 text-sky-400"></i>Assistant administratif
+        </h2>
+        <form method="post" class="flex flex-col sm:flex-row gap-3">
+            {% csrf_token %}
+            <input type="hidden" name="motif" value="{{ motif }}">
+            <input type="text" name="question_admin" value="{{ question_admin }}"
+                   class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                   placeholder="Ex: Comment annuler un rendez-vous ?">
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-paper-plane mr-1"></i>Demander
+            </button>
+        </form>
+        {% if reponse_admin %}
+        <div class="mt-4 bg-sky-50 border border-sky-200 rounded-lg p-4 text-sm text-sky-800">
+            {{ reponse_admin }}
+        </div>
+        {% endif %}
+    </div>
+
     {% if resultats %}
+    {% if resume_motif or urgence %}
     <div class="card mb-6">
         <h2 class="text-xl font-bold text-gray-800 mb-4">
-            <i class="fas fa-lightbulb mr-2 text-yellow-400"></i>Résultats de l'analyse
+            <i class="fas fa-clipboard-list mr-2 text-emerald-500"></i>Analyse avancee du motif
+        </h2>
+        <div class="grid md:grid-cols-2 gap-4">
+            {% if resume_motif %}
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                <p class="text-xs uppercase text-emerald-700 font-bold mb-2">Resume automatique</p>
+                <p class="text-sm text-gray-700">{{ resume_motif }}</p>
+            </div>
+            {% endif %}
+            {% if urgence %}
+            <div class="rounded-lg p-4 border
+                {% if urgence.niveau == 'urgent' %}bg-red-50 border-red-200
+                {% elif urgence.niveau == 'modere' %}bg-orange-50 border-orange-200
+                {% else %}bg-green-50 border-green-200{% endif %}">
+                <p class="text-xs uppercase font-bold mb-2
+                    {% if urgence.niveau == 'urgent' %}text-red-700
+                    {% elif urgence.niveau == 'modere' %}text-orange-700
+                    {% else %}text-green-700{% endif %}">
+                    Classification administrative
+                </p>
+                <p class="text-sm text-gray-700">Niveau : <strong>{{ urgence.label }}</strong></p>
+                <p class="text-xs text-gray-500 mt-1">{{ urgence.message }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-lightbulb mr-2 text-yellow-400"></i>Resultats de l'analyse
         </h2>
         <div class="space-y-3">
             {% for resultat in resultats %}
@@ -60,15 +110,15 @@
         </div>
     </div>
 
-    <!-- Médecins suggérés -->
-    {% if medecins_suggeres %}
+    {% if medecins_recommandes %}
     <div class="card">
         <h2 class="text-xl font-bold text-gray-800 mb-4">
-            <i class="fas fa-user-md mr-2 text-sky-400"></i>Médecins disponibles en {{ resultats.0.specialite }}
+            <i class="fas fa-user-md mr-2 text-sky-400"></i>Medecins recommandes en {{ resultats.0.specialite }}
         </h2>
         <div class="space-y-4">
-            {% for medecin in medecins_suggeres %}
-            <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+            {% for item in medecins_recommandes %}
+            {% with medecin=item.medecin %}
+            <div class="flex items-center justify-between gap-4 py-3 border-b border-gray-100 last:border-0">
                 <div class="flex items-center space-x-3">
                     <div class="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center">
                         <i class="fas fa-user-md text-sky-500 text-sm"></i>
@@ -76,6 +126,14 @@
                     <div>
                         <p class="font-medium text-gray-800">{{ medecin }}</p>
                         <p class="text-xs text-gray-500">{{ medecin.specialites_liste }}</p>
+                        {% if item.prochains_creneaux %}
+                        <p class="text-xs text-emerald-600 mt-1">
+                            Prochains creneaux :
+                            {% for creneau in item.prochains_creneaux %}
+                                {{ creneau.date|date:"d/m" }} a {{ creneau.heure|time:"H:i" }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="flex space-x-2">
@@ -85,10 +143,27 @@
                     {% endif %}
                 </div>
             </div>
+            {% endwith %}
             {% endfor %}
         </div>
     </div>
     {% endif %}
+    {% endif %}
+
+    {% if creneaux_demandes %}
+    <div class="card mt-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-chart-line mr-2 text-purple-400"></i>Creneaux les plus demandes
+        </h2>
+        <div class="flex flex-wrap gap-2">
+            {% for creneau in creneaux_demandes %}
+            <span class="inline-flex items-center gap-2 bg-purple-50 border border-purple-200 text-purple-700 rounded-full px-4 py-2 text-sm">
+                <i class="fas fa-clock text-xs"></i>{{ creneau.heure|time:"H:i" }}
+                <span class="text-xs text-purple-500">{{ creneau.nb }} RDV</span>
+            </span>
+            {% endfor %}
+        </div>
+    </div>
     {% endif %}
 </div>
 {% endblock %}
