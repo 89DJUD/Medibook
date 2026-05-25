@@ -73,6 +73,10 @@ def dashboard_medecin(request):
     total_rdv = RendezVous.objects.filter(medecin=medecin).count()
     rdv_confirmes = RendezVous.objects.filter(medecin=medecin, statut=RendezVous.STATUT_CONFIRME).count()
     rdv_annules = RendezVous.objects.filter(medecin=medecin, statut=RendezVous.STATUT_ANNULE).count()
+    rdv_absents = RendezVous.objects.filter(medecin=medecin, statut=RendezVous.STATUT_ABSENT).count()
+    rdv_absents_recents = RendezVous.objects.filter(
+        medecin=medecin, statut=RendezVous.STATUT_ABSENT
+    ).order_by('-date', '-heure')[:5]
     notifications = Notification.objects.filter(utilisateur=request.user, est_lue=False)[:5]
 
     # IA : créneaux les plus demandés (top 5 heures)
@@ -91,6 +95,8 @@ def dashboard_medecin(request):
         'total_rdv': total_rdv,
         'rdv_confirmes': rdv_confirmes,
         'rdv_annules': rdv_annules,
+        'rdv_absents': rdv_absents,
+        'rdv_absents_recents': rdv_absents_recents,
         'notifications': notifications,
         'creneaux_populaires': creneaux_populaires,
     })

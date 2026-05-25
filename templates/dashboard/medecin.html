@@ -8,7 +8,7 @@
     </h1>
 
     <!-- Statistiques -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
         <div class="card text-center">
             <p class="text-3xl font-bold text-sky-500">{{ total_rdv }}</p>
             <p class="text-sm text-gray-500 mt-1">Total RDV</p>
@@ -24,6 +24,10 @@
         <div class="card text-center">
             <p class="text-3xl font-bold text-red-500">{{ rdv_annules }}</p>
             <p class="text-sm text-gray-500 mt-1">Annulés</p>
+        </div>
+        <div class="card text-center">
+            <p class="text-3xl font-bold text-gray-400">{{ rdv_absents }}</p>
+            <p class="text-sm text-gray-500 mt-1">Absents</p>
         </div>
     </div>
 
@@ -142,6 +146,26 @@
             {% endif %}
         </div>
     </div>
+
+    <!-- Absents récents -->
+    {% if rdv_absents_recents %}
+    <div class="card mb-6">
+        <h2 class="text-lg font-semibold text-gray-700 mb-4">
+            <i class="fas fa-user-slash mr-2 text-gray-400"></i>Patients absents récents
+        </h2>
+        {% for rdv in rdv_absents_recents %}
+        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+            <div>
+                <p class="font-medium text-gray-700 text-sm">{{ rdv.patient.get_full_name }}</p>
+                <p class="text-xs text-gray-400">{{ rdv.date }} à {{ rdv.heure|time:"H:i" }} — {{ rdv.motif|truncatechars:40 }}</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
+                <i class="fas fa-user-slash mr-1"></i>Absent
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <!-- IA : Créneaux les plus demandés -->
     {% if creneaux_populaires %}
