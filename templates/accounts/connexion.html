@@ -31,9 +31,16 @@
                     <i class="fas fa-sign-in-alt mr-2"></i>Se connecter
                 </button>
             </form>
-            <p class="text-center text-sm text-gray-500 mt-4">
-                Pas encore de compte ? <a href="{% url 'accounts:inscription' %}" class="text-sky-500 hover:underline">S'inscrire</a>
-            </p>
+            <div class="text-center mt-4 space-y-2">
+                <p class="text-sm">
+                    <a href="{% url 'accounts:mot_de_passe_oublie' %}" class="text-gray-400 hover:text-sky-500 text-sm">
+                        <i class="fas fa-lock mr-1"></i>Mot de passe oublié ?
+                    </a>
+                </p>
+                <p class="text-sm text-gray-500">
+                    Pas encore de compte ? <a href="{% url 'accounts:inscription' %}" class="text-sky-500 hover:underline">S'inscrire</a>
+                </p>
+            </div>
         </div>
     </div>
 </div>

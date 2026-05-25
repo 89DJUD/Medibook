@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Email envoyé{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4">
+    <div class="max-w-md w-full text-center">
+        <div class="card">
+            <div class="flex justify-center mb-4">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-envelope-open-text text-green-500 text-3xl"></i>
+                </div>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">Email envoyé !</h1>
+            <p class="text-gray-500 text-sm mb-4">
+                Si un compte est associé à cette adresse email, vous recevrez un lien pour réinitialiser votre mot de passe.
+            </p>
+            <div class="bg-sky-50 border border-sky-200 rounded-lg p-4 text-sm text-sky-700 mb-4">
+                <i class="fas fa-info-circle mr-2"></i>
+                Vérifiez votre boîte de réception (et vos spams).
+            </div>
+            <a href="{% url 'accounts:connexion' %}" class="btn-primary inline-block">
+                <i class="fas fa-arrow-left mr-2"></i>Retour à la connexion
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

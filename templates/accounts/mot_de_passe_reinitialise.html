@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Mot de passe réinitialisé{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4">
+    <div class="max-w-md w-full text-center">
+        <div class="card">
+            <div class="flex justify-center mb-4">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-check-circle text-green-500 text-3xl"></i>
+                </div>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">Mot de passe réinitialisé !</h1>
+            <p class="text-gray-500 text-sm mb-6">
+                Votre mot de passe a été changé avec succès. Vous pouvez maintenant vous connecter.
+            </p>
+            <a href="{% url 'accounts:connexion' %}" class="btn-primary inline-block">
+                <i class="fas fa-sign-in-alt mr-2"></i>Se connecter
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
