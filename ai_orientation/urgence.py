@@ -17,6 +17,7 @@ MOTS_URGENTS = [
     'douleur intense', 'douleur insupportable', 'douleur aigue',
     'infarctus', 'crise cardiaque', 'accident vasculaire', 'avc',
     'fracture ouverte', 'brulure grave', 'intoxication', 'overdose',
+    'suicide', 'suicider', 'me tuer', 'me faire du mal', 'idees noires',
     'tentative suicide', 'traumatisme grave', 'chute violente',
     'palpitation forte', 'malaise grave', 'evanouissement',
 ]

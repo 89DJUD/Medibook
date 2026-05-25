@@ -1,10 +1,11 @@
 from django.test import TestCase, Client
 from django.urls import reverse
+
 from .engine import recommander_specialite
 
 
 class RecommandationEngineTest(TestCase):
-    """Tests du moteur TF-IDF d'orientation médicale."""
+    """Tests du moteur d'orientation medicale."""
 
     def test_retourne_liste(self):
         resultats = recommander_specialite("douleur thoracique palpitations")
@@ -12,22 +13,26 @@ class RecommandationEngineTest(TestCase):
         self.assertGreater(len(resultats), 0)
 
     def test_structure_resultat(self):
-        resultats = recommander_specialite("maux de tête migraine")
+        resultats = recommander_specialite("maux de tete migraine")
         self.assertIn('specialite', resultats[0])
         self.assertIn('score', resultats[0])
 
     def test_cardio_pour_palpitations(self):
         resultats = recommander_specialite("palpitations douleur thoracique essoufflement")
-        noms = [r['specialite'] for r in resultats]
-        self.assertIn('Cardiologie', noms)
+        self.assertEqual(resultats[0]['specialite'], 'Cardiologie')
+
+    def test_psychiatrie_pour_suicide(self):
+        resultats = recommander_specialite("je veux me suicider")
+        self.assertEqual(resultats[0]['specialite'], 'Psychiatrie')
+        self.assertGreater(resultats[0]['score'], 0.8)
 
     def test_dermato_pour_peau(self):
-        resultats = recommander_specialite("boutons acné peau démangeaisons")
+        resultats = recommander_specialite("boutons acne peau demangeaisons")
         noms = [r['specialite'] for r in resultats]
         self.assertIn('Dermatologie', noms)
 
     def test_neurologie_pour_migraine(self):
-        resultats = recommander_specialite("migraine céphalée maux de tête")
+        resultats = recommander_specialite("migraine cephalee maux de tete")
         noms = [r['specialite'] for r in resultats]
         self.assertIn('Neurologie', noms)
 
@@ -37,17 +42,17 @@ class RecommandationEngineTest(TestCase):
         self.assertIn('ORL', noms)
 
     def test_score_entre_0_et_1(self):
-        resultats = recommander_specialite("toux fièvre fatigue")
+        resultats = recommander_specialite("toux fievre fatigue")
         for r in resultats:
             self.assertGreaterEqual(r['score'], 0)
             self.assertLessEqual(r['score'], 1)
 
     def test_motif_vide_retourne_medecine_generale(self):
         resultats = recommander_specialite("")
-        self.assertEqual(len(resultats), 1)
+        self.assertEqual(resultats, [{'specialite': 'Medecine generale', 'score': 0}])
 
     def test_n_resultats_max_3(self):
-        resultats = recommander_specialite("douleur fièvre toux peau yeux")
+        resultats = recommander_specialite("douleur fievre toux peau yeux")
         self.assertLessEqual(len(resultats), 3)
 
     def test_ophtalmologie_pour_yeux(self):
@@ -56,14 +61,18 @@ class RecommandationEngineTest(TestCase):
         self.assertIn('Ophtalmologie', noms)
 
     def test_gyneco_pour_grossesse(self):
-        resultats = recommander_specialite("grossesse règles cycle menstruel")
+        resultats = recommander_specialite("grossesse regles cycle menstruel")
         noms = [r['specialite'] for r in resultats]
-        self.assertIn('Gynécologie', noms)
+        self.assertIn('Gynecologie', noms)
 
     def test_dentisterie_pour_dent(self):
         resultats = recommander_specialite("dent carie douleur dentaire")
         noms = [r['specialite'] for r in resultats]
         self.assertIn('Dentisterie', noms)
+
+    def test_gastro_pour_douleur_ventre(self):
+        resultats = recommander_specialite("douleur au ventre et nausee")
+        self.assertEqual(resultats[0]['specialite'], 'Gastro-enterologie')
 
 
 class OrientationViewTest(TestCase):
