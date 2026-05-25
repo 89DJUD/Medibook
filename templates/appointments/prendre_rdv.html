@@ -7,50 +7,100 @@
         <i class="fas fa-calendar-plus mr-2 text-sky-500"></i>Rendez-vous avec Dr. {{ medecin.utilisateur.get_full_name }}
     </h1>
 
+    <!-- Jours disponibles du médecin -->
+    {% if disponibilites %}
+    <div class="bg-sky-50 border border-sky-200 rounded-xl px-5 py-4 mb-6">
+        <p class="text-sm font-semibold text-sky-700 mb-2">
+            <i class="fas fa-info-circle mr-1"></i>Ce médecin consulte les jours suivants :
+        </p>
+        <div class="flex flex-wrap gap-2">
+            {% for dispo in disponibilites %}
+            <span class="inline-flex items-center bg-white border border-sky-200 text-sky-700 text-xs font-medium rounded-full px-3 py-1">
+                <i class="fas fa-clock mr-1 text-sky-400"></i>
+                {{ dispo.get_jour_display }} &nbsp;{{ dispo.heure_debut|time:"H:i" }}–{{ dispo.heure_fin|time:"H:i" }}
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Sélection de date -->
     <div class="card mb-6">
-        <h2 class="font-semibold text-gray-700 mb-4"><i class="fas fa-calendar mr-2 text-sky-400"></i>Choisir une date</h2>
+        <h2 class="font-semibold text-gray-700 mb-4">
+            <i class="fas fa-calendar mr-2 text-sky-400"></i>Choisir une date
+        </h2>
         <form method="get" class="flex gap-3">
             <input type="date" name="date" value="{{ date_choisie|date:'Y-m-d' }}"
                    min="{% now 'Y-m-d' %}"
                    class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <button type="submit" class="btn-primary">Voir créneaux</button>
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-search mr-1"></i>Voir créneaux
+            </button>
         </form>
 
         {% if date_choisie %}
             <div class="mt-4">
-                <h3 class="text-sm font-medium text-gray-600 mb-2">Créneaux disponibles le {{ date_choisie }}:</h3>
                 {% if creneaux %}
+                    <p class="text-sm font-medium text-gray-600 mb-3">
+                        <i class="fas fa-calendar-day text-sky-500 mr-1"></i>
+                        Créneaux du {{ date_choisie }} :
+                    </p>
                     <div class="flex flex-wrap gap-2">
                         {% for creneau in creneaux %}
-                        <span class="cursor-pointer bg-sky-100 hover:bg-sky-200 text-sky-700 rounded-full px-3 py-1 text-sm creneau-btn"
-                              data-time="{{ creneau|time:'H:i' }}">
-                            {{ creneau|time:"H:i" }}
-                        </span>
+                            {% if creneau.reserve %}
+                            <span class="inline-flex items-center gap-1 bg-red-50 border border-red-200 text-red-400 rounded-full px-4 py-1.5 text-sm cursor-not-allowed select-none">
+                                <i class="fas fa-lock text-xs"></i>
+                                {{ creneau.heure|time:"H:i" }}
+                                <span class="text-xs font-semibold">· Réservé</span>
+                            </span>
+                            {% else %}
+                            <span class="cursor-pointer bg-sky-100 hover:bg-sky-500 hover:text-white text-sky-700 rounded-full px-4 py-1.5 text-sm font-medium transition-colors creneau-btn"
+                                  data-time="{{ creneau.heure|time:'H:i' }}">
+                                <i class="fas fa-clock mr-1 text-xs"></i>{{ creneau.heure|time:"H:i" }}
+                            </span>
+                            {% endif %}
                         {% endfor %}
                     </div>
+                    <div class="flex items-center gap-4 mt-3 text-xs text-gray-400">
+                        <span><span class="inline-block w-3 h-3 rounded-full bg-sky-200 mr-1"></span>Disponible — cliquez pour sélectionner</span>
+                        <span><span class="inline-block w-3 h-3 rounded-full bg-red-200 mr-1"></span>Réservé</span>
+                    </div>
                 {% else %}
-                    <p class="text-orange-500 text-sm"><i class="fas fa-exclamation-triangle mr-1"></i>Aucun créneau disponible ce jour-là.</p>
+                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 text-sm text-orange-700">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <strong>Aucun créneau disponible</strong> le {{ date_choisie }}.
+                        <br>
+                        <span class="text-xs mt-1 block">Essayez un autre jour — voir les jours disponibles ci-dessus.</span>
+                    </div>
                 {% endif %}
             </div>
+        {% else %}
+            <p class="text-xs text-gray-400 mt-3">
+                <i class="fas fa-arrow-up mr-1"></i>Sélectionnez une date ci-dessus pour voir les créneaux libres.
+            </p>
         {% endif %}
     </div>
 
     <!-- Formulaire RDV -->
     <div class="card">
-        <h2 class="font-semibold text-gray-700 mb-4"><i class="fas fa-pen mr-2 text-sky-400"></i>Détails du rendez-vous</h2>
+        <h2 class="font-semibold text-gray-700 mb-4">
+            <i class="fas fa-pen mr-2 text-sky-400"></i>Détails du rendez-vous
+        </h2>
         <form method="post" class="space-y-4">
             {% csrf_token %}
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Date *</label>
-                    <input type="date" name="date" id="id_date" value="{{ date_choisie|date:'Y-m-d' }}"
+                    <input type="date" name="date" id="id_date"
+                           value="{{ date_choisie|date:'Y-m-d' }}"
+                           min="{% now 'Y-m-d' %}"
                            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" required>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Heure *</label>
                     <input type="time" name="heure" id="id_heure"
                            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" required>
+                    <p class="text-xs text-gray-400 mt-1">Sélectionnez un créneau ci-dessus ou saisissez l'heure.</p>
                 </div>
             </div>
             <div>
@@ -60,15 +110,19 @@
                           placeholder="Décrivez vos symptômes ou le motif de votre consultation..." required></textarea>
                 <p class="text-xs text-gray-400 mt-1">
                     <a href="{% url 'ai_orientation:orientation' %}" class="text-sky-500 hover:underline">
-                        <i class="fas fa-brain mr-1"></i>Utiliser l'orientation IA pour identifier la spécialité
+                        <i class="fas fa-brain mr-1"></i>Utiliser l'orientation IA
                     </a>
                 </p>
             </div>
             {% if form.non_field_errors %}
-                <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-600">{{ form.non_field_errors }}</div>
+                <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-600">
+                    {{ form.non_field_errors }}
+                </div>
             {% endif %}
             <div class="flex gap-3">
-                <a href="{% url 'doctors:detail' medecin.pk %}" class="btn-secondary">Annuler</a>
+                <a href="{% url 'doctors:detail' medecin.pk %}" class="btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i>Annuler
+                </a>
                 <button type="submit" class="btn-primary flex-1">
                     <i class="fas fa-check mr-2"></i>Confirmer le rendez-vous
                 </button>
@@ -79,9 +133,20 @@
 
 <script>
 document.querySelectorAll('.creneau-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
+    btn.addEventListener('click', function () {
+        // Mettre l'heure dans le champ
         document.getElementById('id_heure').value = this.dataset.time;
-        document.querySelectorAll('.creneau-btn').forEach(b => b.classList.remove('bg-sky-500', 'text-white'));
+        // Mettre la date dans le champ
+        const dateInput = document.getElementById('id_date');
+        if (!dateInput.value) {
+            dateInput.value = "{{ date_choisie|date:'Y-m-d' }}";
+        }
+        // Style sélectionné
+        document.querySelectorAll('.creneau-btn').forEach(b => {
+            b.classList.remove('bg-sky-500', 'text-white');
+            b.classList.add('bg-sky-100', 'text-sky-700');
+        });
+        this.classList.remove('bg-sky-100', 'text-sky-700');
         this.classList.add('bg-sky-500', 'text-white');
     });
 });

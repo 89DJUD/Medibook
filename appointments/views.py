@@ -18,16 +18,19 @@ def _creneaux_disponibles(medecin, date_rdv):
     )
     if indispos.exists():
         return []
-    rdv_pris = RendezVous.objects.filter(
+    rdv_pris = set(RendezVous.objects.filter(
         medecin=medecin, date=date_rdv
-    ).exclude(statut=RendezVous.STATUT_ANNULE).values_list('heure', flat=True)
+    ).exclude(statut=RendezVous.STATUT_ANNULE).values_list('heure', flat=True))
     creneaux = []
     for dispo in dispos:
         current = datetime.combine(date_rdv, dispo.heure_debut)
         end = datetime.combine(date_rdv, dispo.heure_fin)
         while current + timedelta(minutes=dispo.duree_rdv) <= end:
-            if current.time() not in rdv_pris:
-                creneaux.append(current.time())
+            heure = current.time()
+            creneaux.append({
+                'heure': heure,
+                'reserve': heure in rdv_pris,
+            })
             current += timedelta(minutes=dispo.duree_rdv)
     return creneaux
 
@@ -80,11 +83,14 @@ def prendre_rdv(request, medecin_pk):
                 return redirect('appointments:mes_rdv')
     else:
         form = RendezVousForm()
+    from schedules.models import Disponibilite
+    disponibilites = Disponibilite.objects.filter(medecin=medecin, est_active=True).order_by('jour', 'heure_debut')
     return render(request, 'appointments/prendre_rdv.html', {
         'medecin': medecin,
         'form': form,
         'creneaux': creneaux,
         'date_choisie': date_choisie,
+        'disponibilites': disponibilites,
     })
 
 

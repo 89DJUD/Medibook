@@ -12,12 +12,7 @@ urlpatterns = [
     path('profil/', views.mon_profil, name='mon_profil'),
     path(
         'mot-de-passe-oublie/',
-        auth_views.PasswordResetView.as_view(
-            template_name='accounts/password_reset_form.html',
-            email_template_name='accounts/password_reset_email.html',
-            subject_template_name='accounts/password_reset_subject.txt',
-            success_url=reverse_lazy('accounts:password_reset_done'),
-        ),
+        views.reinitialiser_mot_de_passe,
         name='password_reset',
     ),
     path(

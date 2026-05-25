@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Mot de passe oublié{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4">
+    <div class="max-w-md w-full">
+
+        <!-- Indicateur d'étapes -->
+        <div class="flex items-center justify-center mb-8 space-x-4">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold
+                    {% if etape == 1 %}bg-sky-500 text-white{% else %}bg-green-500 text-white{% endif %}">
+                    {% if etape == 2 %}<i class="fas fa-check text-xs"></i>{% else %}1{% endif %}
+                </div>
+                <span class="text-sm {% if etape == 1 %}font-semibold text-gray-800{% else %}text-gray-400{% endif %}">Email</span>
+            </div>
+            <div class="w-8 h-px bg-gray-300"></div>
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold
+                    {% if etape == 2 %}bg-sky-500 text-white{% else %}bg-gray-200 text-gray-500{% endif %}">
+                    2
+                </div>
+                <span class="text-sm {% if etape == 2 %}font-semibold text-gray-800{% else %}text-gray-400{% endif %}">Nouveau mot de passe</span>
+            </div>
+        </div>
+
+        <div class="card">
+
+            {% if etape == 1 %}
+            <!-- ÉTAPE 1 : Saisie email -->
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 bg-sky-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-envelope text-sky-500 text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Mot de passe oublié ?</h1>
+                <p class="text-gray-500 text-sm mt-1">Entrez votre email pour réinitialiser votre mot de passe.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-4 p-3 rounded-lg text-sm
+                    {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-600
+                    {% else %}bg-sky-50 border border-sky-200 text-sky-600{% endif %}">
+                    <i class="fas fa-exclamation-circle mr-2"></i>{{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Adresse email</label>
+                    <input type="email" name="email"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                           placeholder="votre@email.com" required autofocus>
+                </div>
+                <button type="submit" class="w-full btn-primary py-3 text-center">
+                    <i class="fas fa-arrow-right mr-2"></i>Continuer
+                </button>
+            </form>
+
+            {% else %}
+            <!-- ÉTAPE 2 : Nouveau mot de passe -->
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 bg-sky-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-lock text-sky-500 text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Nouveau mot de passe</h1>
+                <p class="text-gray-500 text-sm mt-1">Choisissez un nouveau mot de passe.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-4 p-3 rounded-lg text-sm
+                    {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-600
+                    {% else %}bg-sky-50 border border-sky-200 text-sky-600{% endif %}">
+                    <i class="fas fa-exclamation-circle mr-2"></i>{{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+                    <input type="password" name="new_password1"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                           placeholder="Minimum 8 caractères" required autofocus minlength="8">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Confirmer le mot de passe</label>
+                    <input type="password" name="new_password2"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                           placeholder="Répétez le mot de passe" required minlength="8">
+                </div>
+                <button type="submit" class="w-full btn-primary py-3 text-center">
+                    <i class="fas fa-check mr-2"></i>Enregistrer le nouveau mot de passe
+                </button>
+            </form>
+            {% endif %}
+
+            <p class="text-center text-sm text-gray-400 mt-4">
+                <a href="{% url 'accounts:connexion' %}" class="hover:text-sky-500">
+                    <i class="fas fa-arrow-left mr-1"></i>Retour à la connexion
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
