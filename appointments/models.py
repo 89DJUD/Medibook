@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+from datetime import date
 from accounts.models import User
 from doctors.models import Medecin, Specialite
 
@@ -44,6 +45,18 @@ class RendezVous(models.Model):
 
     def peut_annuler(self):
         return self.statut in [self.STATUT_ATTENTE, self.STATUT_CONFIRME] and self.est_futur()
+
+    @classmethod
+    def expirer_passes(cls):
+        """
+        Marque 'absent' tous les RDV dont la date est passée
+        et dont le statut est encore 'attente' ou 'confirme'.
+        Retourne le nombre de RDV mis à jour.
+        """
+        return cls.objects.filter(
+            date__lt=date.today(),
+            statut__in=[cls.STATUT_ATTENTE, cls.STATUT_CONFIRME],
+        ).update(statut=cls.STATUT_ABSENT)
 
 
 class Consultation(models.Model):

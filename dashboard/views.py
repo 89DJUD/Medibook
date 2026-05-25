@@ -25,6 +25,8 @@ def accueil(request):
 def dashboard_patient(request):
     user = request.user
     today = date.today()
+    # Auto-expiration des RDV passés
+    RendezVous.expirer_passes()
     rdv_futurs = RendezVous.objects.filter(
         patient=user, date__gte=today
     ).exclude(statut=RendezVous.STATUT_ANNULE).order_by('date', 'heure')[:5]
@@ -52,6 +54,8 @@ def dashboard_medecin(request):
     except Exception:
         return redirect('dashboard:patient')
     today = date.today()
+    # Auto-expiration des RDV passés
+    RendezVous.expirer_passes()
 
     rdv_jour_qs = list(RendezVous.objects.filter(
         medecin=medecin, date=today

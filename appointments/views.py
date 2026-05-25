@@ -176,6 +176,9 @@ def prendre_rdv(request, medecin_pk):
 @login_required
 def mes_rdv(request):
     user = request.user
+    # Auto-expiration : passer les RDV dépassés en 'absent'
+    RendezVous.expirer_passes()
+
     if user.is_patient():
         rdv_futurs = RendezVous.objects.filter(
             patient=user, date__gte=date.today()
