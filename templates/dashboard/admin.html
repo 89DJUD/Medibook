@@ -8,7 +8,7 @@
     </h1>
 
     <!-- Stats principales -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <div class="card text-center bg-gradient-to-br from-sky-500 to-sky-600 text-white">
             <i class="fas fa-users text-4xl mb-2"></i>
             <p class="text-4xl font-bold">{{ total_patients }}</p>
@@ -24,6 +24,11 @@
             <p class="text-4xl font-bold">{{ total_rdv }}</p>
             <p class="text-purple-100 mt-1">Rendez-vous</p>
         </div>
+        <div class="card text-center bg-gradient-to-br from-emerald-500 to-emerald-600 text-white">
+            <i class="fas fa-chart-line text-4xl mb-2"></i>
+            <p class="text-4xl font-bold">{{ total_rdv_actifs }}</p>
+            <p class="text-emerald-100 mt-1">RDV actifs</p>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
@@ -38,7 +43,7 @@
                     <span class="capitalize text-gray-600">{{ statut }}</span>
                     <div class="flex items-center space-x-2">
                         <div class="h-2 bg-sky-200 rounded-full w-32">
-                            <div class="h-2 bg-sky-500 rounded-full" style="width: {% if total_rdv %}{{ count|floatformat:0 }}{% else %}0{% endif %}%"></div>
+                            <div class="h-2 bg-sky-500 rounded-full" style="width: {% widthratio count total_rdv 100 %}%"></div>
                         </div>
                         <span class="text-gray-800 font-semibold text-sm">{{ count }}</span>
                     </div>
@@ -54,16 +59,53 @@
             </h2>
             <div class="space-y-3">
                 {% for medecin in medecins_top %}
-                <div class="flex items-center justify-between">
-                    <span class="text-gray-700 font-medium">{{ medecin }}</span>
-                    <span class="bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-                        {{ medecin.nb_rdv }} RDV
-                    </span>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-gray-700 font-medium">{{ medecin }}</span>
+                        <span class="bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full text-xs font-semibold">
+                            {{ medecin.nb_rdv }} RDV
+                        </span>
+                    </div>
+                    <div class="h-2 bg-gray-100 rounded-full">
+                        <div class="h-2 bg-yellow-400 rounded-full" style="width: {{ medecin.pourcentage }}%"></div>
+                    </div>
                 </div>
                 {% empty %}
                 <p class="text-gray-400 text-sm">Aucune donnée.</p>
                 {% endfor %}
             </div>
+        </div>
+    </div>
+
+    <!-- Specialites populaires -->
+    <div class="card mb-8">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-700">
+                <i class="fas fa-stethoscope mr-2 text-teal-500"></i>Specialites populaires
+            </h2>
+            <span class="text-xs text-gray-400">Base sur les rendez-vous non annules</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for specialite in specialites_top %}
+            <div class="border border-gray-100 rounded-lg p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center">
+                        <div class="w-9 h-9 rounded-full bg-teal-50 flex items-center justify-center mr-3">
+                            <i class="fas fa-{% if specialite.icone %}{{ specialite.icone }}{% else %}stethoscope{% endif %} text-teal-500"></i>
+                        </div>
+                        <span class="font-medium text-gray-700">{{ specialite.nom }}</span>
+                    </div>
+                    <span class="bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full text-xs font-semibold">
+                        {{ specialite.nb_rdv }} RDV
+                    </span>
+                </div>
+                <div class="h-2 bg-gray-100 rounded-full">
+                    <div class="h-2 bg-teal-500 rounded-full" style="width: {{ specialite.pourcentage }}%"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-gray-400 text-sm">Aucune donnee de specialite pour le moment.</p>
+            {% endfor %}
         </div>
     </div>
 

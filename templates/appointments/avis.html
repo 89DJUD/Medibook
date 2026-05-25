@@ -14,9 +14,12 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
                 {{ field }}
+                {% if field.errors %}
+                    <div class="mt-2 text-sm text-red-600">{{ field.errors }}</div>
+                {% endif %}
             </div>
             {% endfor %}
-            <button type="submit" class="btn-primary">
+            <button type="submit" class="btn-primary w-full">
                 <i class="fas fa-paper-plane mr-2"></i>Envoyer mon avis
             </button>
         </form>

@@ -28,7 +28,10 @@ services:
 
   # ── Application Django (Gunicorn) ─────────────────────────────────────────
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: inas2/med_app:1.0
     restart: unless-stopped
     env_file:
       - .env

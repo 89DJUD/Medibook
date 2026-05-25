@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.utils import timezone
 from datetime import date, timedelta
 from appointments.models import RendezVous
@@ -81,24 +81,38 @@ def dashboard_admin(request):
     total_patients = User.objects.filter(role='patient').count()
     total_medecins = Medecin.objects.count()
     total_rdv = RendezVous.objects.count()
+    total_rdv_actifs = RendezVous.objects.exclude(statut=RendezVous.STATUT_ANNULE).count()
     rdv_par_statut = {
-        'attente': RendezVous.objects.filter(statut='attente').count(),
-        'confirme': RendezVous.objects.filter(statut='confirme').count(),
-        'annule': RendezVous.objects.filter(statut='annule').count(),
-        'termine': RendezVous.objects.filter(statut='termine').count(),
+        'attente': RendezVous.objects.filter(statut=RendezVous.STATUT_ATTENTE).count(),
+        'confirme': RendezVous.objects.filter(statut=RendezVous.STATUT_CONFIRME).count(),
+        'annule': RendezVous.objects.filter(statut=RendezVous.STATUT_ANNULE).count(),
+        'termine': RendezVous.objects.filter(statut=RendezVous.STATUT_TERMINE).count(),
     }
     # Top médecins les plus sollicités
-    medecins_top = Medecin.objects.annotate(
-        nb_rdv=Count('rendez_vous_medecin')
-    ).order_by('-nb_rdv')[:5]
+    medecins_top = list(Medecin.objects.select_related('utilisateur').annotate(
+        nb_rdv=Count(
+            'rendez_vous_medecin',
+            filter=~Q(rendez_vous_medecin__statut=RendezVous.STATUT_ANNULE),
+        )
+    ).order_by('-nb_rdv', 'utilisateur__last_name')[:5])
     # Top spécialités les plus demandées (via les rendez-vous)
-    specialites_top = Specialite.objects.annotate(
-        nb_rdv=Count('rendez_vous')  # related_name sur RendezVous.specialite
-    ).order_by('-nb_rdv')[:5]
+    specialites_top = list(Specialite.objects.annotate(
+        nb_rdv=Count(
+            'rendezvous',
+            filter=~Q(rendezvous__statut=RendezVous.STATUT_ANNULE),
+        )
+    ).order_by('-nb_rdv', 'nom')[:5])
+    max_medecin_rdv = max([medecin.nb_rdv for medecin in medecins_top] or [0])
+    max_specialite_rdv = max([specialite.nb_rdv for specialite in specialites_top] or [0])
+    for medecin in medecins_top:
+        medecin.pourcentage = int((medecin.nb_rdv / max_medecin_rdv) * 100) if max_medecin_rdv else 0
+    for specialite in specialites_top:
+        specialite.pourcentage = int((specialite.nb_rdv / max_specialite_rdv) * 100) if max_specialite_rdv else 0
     return render(request, 'dashboard/admin.html', {
         'total_patients': total_patients,
         'total_medecins': total_medecins,
         'total_rdv': total_rdv,
+        'total_rdv_actifs': total_rdv_actifs,
         'rdv_par_statut': rdv_par_statut,
         'medecins_top': medecins_top,
         'specialites_top': specialites_top,

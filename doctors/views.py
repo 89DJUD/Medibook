@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Avg, Count, Q
 from .models import Medecin, Specialite
 from .forms import MedecinForm, RechercheForm
 from schedules.models import Disponibilite
@@ -28,6 +28,10 @@ def liste_medecins(request):
             ).distinct()
         if specialite:
             medecins = medecins.filter(specialites=specialite)
+    medecins = medecins.annotate(
+        moyenne_avis=Avg('rendez_vous_medecin__avis__note'),
+        nb_avis=Count('rendez_vous_medecin__avis'),
+    )
     specialites = Specialite.objects.all()
     return render(request, 'doctors/liste.html', {
         'medecins': medecins,
@@ -42,10 +46,15 @@ def detail_medecin(request, pk):
     avis = medecin.rendez_vous_medecin.filter(
         avis__isnull=False, statut='termine'
     ).select_related('avis', 'patient')
+    stats_avis = avis.aggregate(
+        moyenne=Avg('avis__note'),
+        total=Count('avis'),
+    )
     return render(request, 'doctors/detail.html', {
         'medecin': medecin,
         'disponibilites': disponibilites,
         'avis': avis,
+        'stats_avis': stats_avis,
     })
 
 

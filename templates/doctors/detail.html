@@ -19,6 +19,15 @@
             <div class="flex-1">
                 <h1 class="text-3xl font-bold text-gray-800">Dr. {{ medecin.utilisateur.get_full_name }}</h1>
                 <p class="text-sky-500 font-medium mt-1">{{ medecin.specialites_liste }}</p>
+                <div class="flex items-center gap-2 mt-2 text-sm">
+                    {% if stats_avis.total %}
+                        <span class="text-yellow-400"><i class="fas fa-star"></i></span>
+                        <span class="text-gray-600">{{ stats_avis.moyenne|floatformat:1 }}/5</span>
+                        <span class="text-gray-400">({{ stats_avis.total }} avis)</span>
+                    {% else %}
+                        <span class="text-gray-400"><i class="far fa-star mr-1"></i>Aucun avis pour le moment</span>
+                    {% endif %}
+                </div>
                 <div class="grid grid-cols-2 gap-4 mt-4 text-sm text-gray-600">
                     <div><i class="fas fa-briefcase mr-2 text-sky-400"></i>{{ medecin.annees_experience }} ans d'expérience</div>
                     <div><i class="fas fa-phone mr-2 text-sky-400"></i>{{ medecin.telephone_pro }}</div>
@@ -60,9 +69,14 @@
     </div>
 
     <!-- Avis -->
-    {% if avis %}
     <div class="card">
-        <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-star mr-2 text-yellow-400"></i>Avis des patients</h2>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-gray-800"><i class="fas fa-star mr-2 text-yellow-400"></i>Avis des patients</h2>
+            {% if stats_avis.total %}
+                <span class="text-sm text-gray-500">{{ stats_avis.total }} avis</span>
+            {% endif %}
+        </div>
+        {% if avis %}
         {% for rdv in avis %}
         <div class="border-b border-gray-100 py-3 last:border-0">
             <div class="flex items-center space-x-2 mb-1">
@@ -76,7 +90,9 @@
             {% endif %}
         </div>
         {% endfor %}
+        {% else %}
+            <p class="text-gray-500 text-sm">Les avis apparaitront ici apres les consultations terminees.</p>
+        {% endif %}
     </div>
-    {% endif %}
 </div>
 {% endblock %}

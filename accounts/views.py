@@ -2,7 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .forms import InscriptionForm, ConnexionForm, ProfilUtilisateurForm
+from django.db import transaction
+from .forms import InscriptionForm, InscriptionMedecinForm, ConnexionForm, ProfilUtilisateurForm
 from .models import User
 
 
@@ -21,6 +22,22 @@ def inscription(request):
     else:
         form = InscriptionForm()
     return render(request, 'accounts/inscription.html', {'form': form})
+
+
+def inscription_medecin(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard:accueil')
+    if request.method == 'POST':
+        form = InscriptionMedecinForm(request.POST, request.FILES)
+        if form.is_valid():
+            with transaction.atomic():
+                user = form.save()
+            login(request, user)
+            messages.success(request, f"Bienvenue Dr. {user.get_full_name() or user.username} ! Votre compte medecin a ete cree.")
+            return redirect('dashboard:accueil')
+    else:
+        form = InscriptionMedecinForm()
+    return render(request, 'accounts/inscription_medecin.html', {'form': form})
 
 
 def connexion(request):
@@ -43,7 +60,7 @@ def connexion(request):
 def deconnexion(request):
     logout(request)
     messages.info(request, "Vous avez été déconnecté.")
-    return redirect('home')
+    return redirect('doctors:home')
 
 
 @login_required
