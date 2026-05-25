@@ -47,20 +47,43 @@
         </a>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- RDV du jour -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- RDV du jour avec classification IA urgence -->
         <div class="card">
-            <h2 class="text-lg font-semibold text-gray-700 mb-4">
-                <i class="fas fa-calendar-day mr-2 text-sky-400"></i>Rendez-vous d'aujourd'hui
-            </h2>
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-700">
+                    <i class="fas fa-calendar-day mr-2 text-sky-400"></i>Rendez-vous d'aujourd'hui
+                </h2>
+                {% if rdv_jour %}
+                <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full flex items-center gap-1">
+                    <i class="fas fa-brain text-xs"></i> Classification IA
+                </span>
+                {% endif %}
+            </div>
             {% if rdv_jour %}
                 {% for rdv in rdv_jour %}
                 <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
-                    <div>
-                        <p class="font-medium text-gray-800">{{ rdv.patient.get_full_name }}</p>
-                        <p class="text-xs text-gray-500">{{ rdv.heure|time:"H:i" }} — {{ rdv.motif|truncatechars:40 }}</p>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-0.5">
+                            <!-- Badge urgence IA -->
+                            {% if rdv.urgence.niveau == 'urgent' %}
+                            <span class="inline-flex items-center gap-1 text-xs bg-red-100 text-red-700 border border-red-200 rounded-full px-2 py-0.5 font-semibold">
+                                <i class="fas fa-triangle-exclamation text-xs"></i>Urgent
+                            </span>
+                            {% elif rdv.urgence.niveau == 'modere' %}
+                            <span class="inline-flex items-center gap-1 text-xs bg-orange-100 text-orange-700 border border-orange-200 rounded-full px-2 py-0.5 font-semibold">
+                                <i class="fas fa-circle-exclamation text-xs"></i>Modéré
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1 text-xs bg-green-50 text-green-600 border border-green-200 rounded-full px-2 py-0.5">
+                                <i class="fas fa-circle-check text-xs"></i>Routine
+                            </span>
+                            {% endif %}
+                            <p class="font-medium text-gray-800 text-sm truncate">{{ rdv.patient.get_full_name }}</p>
+                        </div>
+                        <p class="text-xs text-gray-500 ml-1">{{ rdv.heure|time:"H:i" }} — {{ rdv.motif|truncatechars:38 }}</p>
                     </div>
-                    <div class="flex space-x-2">
+                    <div class="flex space-x-2 ml-2 shrink-0">
                         {% if rdv.statut == 'attente' %}
                         <a href="{% url 'appointments:confirmer_rdv' rdv.pk %}"
                            class="text-xs bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded">
@@ -105,5 +128,32 @@
             {% endif %}
         </div>
     </div>
+
+    <!-- IA : Créneaux les plus demandés -->
+    {% if creneaux_populaires %}
+    <div class="card">
+        <div class="flex items-center gap-2 mb-4">
+            <h2 class="text-lg font-semibold text-gray-700">
+                <i class="fas fa-clock mr-2 text-indigo-400"></i>Créneaux les plus demandés
+            </h2>
+            <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <i class="fas fa-brain text-xs"></i> Analyse IA
+            </span>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            {% for c in creneaux_populaires %}
+            <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2">
+                <i class="fas fa-clock text-indigo-400"></i>
+                <span class="font-semibold text-indigo-700">{{ c.heure|time:"H:i" }}</span>
+                <span class="text-xs text-indigo-500 bg-indigo-100 rounded-full px-2 py-0.5">{{ c.nb }} RDV</span>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="text-xs text-gray-400 mt-3">
+            <i class="fas fa-info-circle mr-1"></i>
+            Basé sur l'historique de vos rendez-vous confirmés et terminés.
+        </p>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
