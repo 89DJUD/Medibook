@@ -50,11 +50,21 @@ def detail_medecin(request, pk):
         moyenne=Avg('avis__note'),
         total=Count('avis'),
     )
+    avis_possible_rdv = None
+    if request.user.is_authenticated and request.user.is_patient():
+        from appointments.models import RendezVous
+        avis_possible_rdv = RendezVous.objects.filter(
+            medecin=medecin,
+            patient=request.user,
+            statut=RendezVous.STATUT_TERMINE,
+            avis__isnull=True,
+        ).order_by('-date', '-heure').first()
     return render(request, 'doctors/detail.html', {
         'medecin': medecin,
         'disponibilites': disponibilites,
         'avis': avis,
         'stats_avis': stats_avis,
+        'avis_possible_rdv': avis_possible_rdv,
     })
 
 
