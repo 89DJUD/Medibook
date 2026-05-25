@@ -116,11 +116,25 @@
                         <p class="font-medium text-gray-800 text-sm">{{ rdv.patient.get_full_name }}</p>
                         <p class="text-xs text-gray-500">{{ rdv.date }} à {{ rdv.heure|time:"H:i" }}</p>
                     </div>
-                    <span class="text-xs px-2 py-0.5 rounded-full
-                        {% if rdv.statut == 'confirme' %}bg-green-100 text-green-700
-                        {% else %}bg-yellow-100 text-yellow-700{% endif %}">
-                        {{ rdv.get_statut_display }}
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs px-2 py-0.5 rounded-full
+                            {% if rdv.statut == 'confirme' %}bg-green-100 text-green-700
+                            {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                            {{ rdv.get_statut_display }}
+                        </span>
+                        {% if rdv.statut == 'attente' %}
+                        <a href="{% url 'appointments:confirmer_rdv' rdv.pk %}"
+                           class="text-xs bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded">
+                            Confirmer
+                        </a>
+                        {% endif %}
+                        {% if rdv.statut == 'confirme' and not rdv.consultation %}
+                        <a href="{% url 'appointments:consultation' rdv.pk %}"
+                           class="text-xs bg-sky-500 hover:bg-sky-600 text-white px-2 py-1 rounded">
+                            Compte-rendu
+                        </a>
+                        {% endif %}
+                    </div>
                 </div>
                 {% endfor %}
             {% else %}
