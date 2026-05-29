@@ -31,17 +31,20 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: rabab984/medibook:1.0
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
+      DEBUG: ${DEBUG:-False}
+      SECRET_KEY: ${SECRET_KEY}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost}
       DB_NAME: ${DB_NAME:-medibook_db}
       DB_USER: ${DB_USER:-medibook_user}
       DB_PASSWORD: ${DB_PASSWORD:-medibook_password}
       DB_HOST: db
       DB_PORT: ${DB_PORT:-5432}
       LOAD_DEMO_DATA: ${LOAD_DEMO_DATA:-true}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
     volumes:
       - media_data:/app/media         # photos & fichiers uploadés
       - static_data:/app/staticfiles  # fichiers statiques collectés
